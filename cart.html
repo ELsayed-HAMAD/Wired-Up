@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Cart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="w-full min-h-screen relative bg-gray-50">
+
+  <header>
+    <h1 class="w-fit text-3xl ml-20 mt-10 mb-14 border-b-2 border-[#B8860B] p-3">Shopping Cart</h1>
+  </header>
+
+  <main class="max-w-6xl mx-auto mt-10 grid md:grid-cols-3 gap-8 p-5 bg-[#B8860B] rounded-2xl">
+   
+    <section class="md:col-span-2 bg-white rounded-2xl shadow-md p-5">
+      <h2 class="text-xl font-semibold mb-4 border-b pb-3">Items in your cart</h2>
+      <div id="cart-items" class="flex flex-col gap-5"></div>
+    </section>
+
+    <aside class="bg-white rounded-2xl shadow-md p-5 h-fit sticky top-5">
+      <h2 class="text-xl font-semibold mb-4 border-b pb-3">Order Summary</h2>
+
+      <div class="flex justify-between py-2">
+        <span>Subtotal</span>
+        <span id="subtotal" class="font-medium">$0.00</span>
+      </div>
+
+      <div class="flex justify-between py-2">
+        <span>Discount</span>
+        <span id="discount" class="text-green-600">-$0.00</span>
+      </div>
+
+      <div class="flex justify-between border-t border-b py-3 mt-2 mb-3">
+        <span class="font-semibold text-lg">Total</span>
+        <span id="total" class="font-bold text-xl text-[#B8860B]">$0.00</span>
+      </div>
+
+      <button onclick="checkout()"
+        class="bg-[#B8860B] w-full text-white py-3 rounded-md hover:bg-[#a07509] duration-300 font-semibold">
+        Proceed to Checkout
+      </button>
+    </aside>
+  </main>
+
+  <section class="max-w-6xl mx-auto mt-16">
+    <h2 class="text-2xl font-bold mb-6 text-[#B8860B]">People Also Bought</h2>
+    <div id="recommended" class="grid grid-cols-2 md:grid-cols-4 gap-6"></div>
+  </section>
+
+  <div id="popup" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-8 text-center w-[300px] shadow-xl">
+      <h2 id="popup-message" class="text-lg font-semibold text-gray-800 mb-4"></h2>
+      <button onclick="closePopup()"
+        class="bg-[#B8860B] text-white px-5 py-2 rounded-md hover:bg-[#a07509] duration-300">
+        OK
+      </button>
+    </div>
+  </div>
+
+  <script>
+  
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    
+    cart = cart.map((item, index) => ({
+      id: item.id || index + 1,
+      title: item.title,
+      price: item.price,
+      imgSrc: item.img || item.imgSrc,
+      qty: item.quantity || item.qty || 1,
+    }));
+
+    const recommended = [
+      { id: 3, title: "Apple Watch", price: 91.10, imgSrc: "pic2/pro (17).jpg" },
+      { id: 4, title: "MacBook Pro", price: 905.25, imgSrc: "pic2/pro(36).jpg" },
+      { id: 5, title: "JBL Portable", price: 679.00, imgSrc: "pic2/gold (10).jpg" },
+      { id: 6, title: "LG UltraFine 4K", price: 129.99, imgSrc: "pic2/gold (4).jpg" },
+    ];
+
+    const cartContainer = document.getElementById("cart-items");
+    const subtotalEl = document.getElementById("subtotal");
+    const discountEl = document.getElementById("discount");
+    const totalEl = document.getElementById("total");
+    const recommendedContainer = document.getElementById("recommended");
+    const popup = document.getElementById("popup");
+    const popupMessage = document.getElementById("popup-message");
+
+    function renderCart() {
+      cartContainer.innerHTML = "";
+      let subtotal = 0;
+
+      if (cart.length === 0) {
+        cartContainer.innerHTML = `<p class="text-center text-gray-500">Your cart is empty.</p>`;
+      }
+
+      cart.forEach(item => {
+        subtotal += item.price * item.qty;
+        cartContainer.innerHTML += `
+          <div class="flex items-center justify-between border-b pb-3">
+            <div class="flex items-center gap-5">
+              <img src="${item.imgSrc}" class="w-20 h-20 rounded-md object-cover" />
+              <div>
+                <h3 class="text-lg font-semibold">${item.title}</h3>
+                <p class="text-[#B8860B] font-semibold">$${item.price.toFixed(2)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="changeQty(${item.id}, -1)" class="bg-gray-200 px-2 rounded">-</button>
+              <span class="font-medium">${item.qty}</span>
+              <button onclick="changeQty(${item.id}, 1)" class="bg-gray-200 px-2 rounded">+</button>
+              <button onclick="removeItem(${item.id})" class="text-red-500 hover:text-red-700 ml-3">Remove</button>
+            </div>
+          </div>
+        `;
+      });
+
+      const discount = subtotal > 500 ? subtotal * 0.05 : 0;
+      const total = subtotal - discount;
+
+      subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+      discountEl.textContent = `-$${discount.toFixed(2)}`;
+      totalEl.textContent = `$${total.toFixed(2)}`;
+    }
+
+    function changeQty(id, amount) {
+      const product = cart.find(p => p.id === id);
+      if (!product) return;
+      product.qty += amount;
+      if (product.qty < 1) product.qty = 1;
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function removeItem(id) {
+      cart = cart.filter(p => p.id !== id);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function addToCart(product) {
+      const existing = cart.find(p => p.id === product.id);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function renderRecommended() {
+      recommendedContainer.innerHTML = "";
+      recommended.forEach(e => {
+        recommendedContainer.innerHTML += `
+          <div class="card md:w-[230px] w-[180px] text-center shadow-lg shadow-black/50 rounded-[10px] mb-5 duration-500 hover:-translate-y-4 bg-white">
+            <div>
+              <img src="${e.imgSrc}" alt="${e.title}" class="w-full md:h-[230px] h-[180px] bg-center bg-cover rounded-[10px]">
+            </div>
+            <div class="flex justify-between items-center p-2.5">
+              <h2 class="text-[15px] capitalize font-medium">${e.title}</h2>
+              <h3 class="text-[15px] capitalize font-medium">$${e.price}</h3>
+            </div>
+            <div class="pb-5 pt-2">
+              <button onclick='addToCart(${JSON.stringify(e)})' class="py-2 px-2.5 text-[12px] text-[#B8860B] rounded-[3px] border border-[#B8860B] capitalize cursor-pointer hover:bg-[#B8860B] hover:text-white duration-300">add to cart</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        popupMessage.textContent = "Your cart is empty! Please add some items.";
+      } else {
+        popupMessage.textContent = "Thank you for your purchase!";
+        cart = [];
+        localStorage.removeItem("cart");
+        renderCart();
+      }
+      popup.classList.remove("hidden");
+    }
+
+    function closePopup() {
+      popup.classList.add("hidden");
+    }
+
+    renderCart();
+    renderRecommended();
+  </script>
+</body>
+</html>

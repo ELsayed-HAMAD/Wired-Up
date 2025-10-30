@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@layer base {
+  .list ul li a {
+    @apply text-white capitalize font-medium text-[15px] p-2 transition duration-500 ease-in-out rounded-[5px];
+  }
+
+  .list ul li a:hover {
+    @apply text-black bg-[#F0E68C];
+  }
+
+  .head h2 {
+    @apply md:text-[20px] text-[8px] font-bold capitalize;
+  }
+
+  .head span {
+    @apply text-[#B8860B] md:pr-2 pr-1 md:text-2xl text-[15px];
+  }
+
+  .head2 img {
+    @apply bg-no-repeat bg-center bg-cover md:h-[255px] rounded-[3px] h-[180px];
+  }
+
+  .list2 li a {
+    @apply md:text-[17px] p-3 text-black capitalize font-medium hover:border-b-2 border-[#F0E68C] duration-200;
+  }
+
+  .list3 ul li a {
+    @apply text-black capitalize md:text-[18px] p-2 transition duration-500 rounded hover:bg-[#F0E68C] hover:text-black;
+  }
+}
